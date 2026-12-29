@@ -1,0 +1,3187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Single-file, zero-build 3D interactive security teardown, trust-boundary matrix, pricing model, and audit checklist for OpenAI Dots (launched September 29, 2026)." />
+  <title>OpenAI Dots — Security Teardown &amp; 3D Trust-Boundary Atlas</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='2' y='2' width='28' height='28' rx='7' fill='%23ffffff' stroke='%231a1a18' stroke-width='2'/%3E%3Crect x='11' y='11' width='10' height='10' rx='2' fill='%231d4ed8'/%3E%3C/svg%3E" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.js",
+      "three/addons/controls/OrbitControls.js": "https://cdn.jsdelivr.net/npm/three@0.188.0/examples/jsm/controls/OrbitControls.js"
+    }
+  }
+  </script>
+
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/gsap.min.js" defer crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/ScrollTrigger.min.js" defer crossorigin="anonymous"></script>
+
+  <style>
+    :root {
+      --bg-page: #f8f7f4;
+      --bg-surface: #ffffff;
+      --bg-subtle: #efede8;
+      --bg-glass: rgba(255, 255, 255, 0.78);
+      --text-primary: #1a1a18;
+      --text-secondary: #52524c;
+      --text-muted: #6e6e66;
+      --border-hairline: #dcdad3;
+      --border-strong: #c5c2b9;
+      --accent-primary: #1d4ed8;
+      --accent-primary-soft: rgba(29, 78, 216, 0.08);
+      --accent-warn: #b45309;
+      --accent-warn-soft: rgba(180, 83, 9, 0.09);
+      --accent-risk: #b91c1c;
+      --accent-risk-soft: rgba(185, 28, 28, 0.08);
+      --accent-ok: #15803d;
+      --accent-ok-soft: rgba(21, 128, 61, 0.08);
+      --radius-sm: 6px;
+      --radius-md: 12px;
+      --radius-lg: 18px;
+      --radius-pill: 999px;
+      --shadow-soft: 0 1px 2px rgba(26, 26, 24, 0.04), 0 8px 28px rgba(26, 26, 24, 0.045);
+      --shadow-hover: 0 4px 12px rgba(26, 26, 24, 0.06), 0 18px 36px rgba(26, 26, 24, 0.07);
+      --font-serif: "Instrument Serif", Georgia, "Times New Roman", serif;
+      --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --max-w: 1120px;
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
+    body {
+      margin: 0;
+      background-color: var(--bg-page);
+      background-image:
+        radial-gradient(circle at 12% 0%, rgba(255, 255, 255, 0.85) 0%, transparent 45%),
+        radial-gradient(circle at 88% 8%, rgba(239, 237, 232, 0.9) 0%, transparent 40%);
+      color: var(--text-primary);
+      line-height: 1.55;
+      overflow-x: hidden;
+    }
+
+    /* Architectural paper grid accent at top */
+    .page-grid-bg {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background-image:
+        linear-gradient(to right, rgba(26, 26, 24, 0.025) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(26, 26, 24, 0.025) 1px, transparent 1px);
+      background-size: 64px 64px;
+      mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.5) 0%, rgba(0, 0, 0, 0.08) 65%, transparent 100%);
+    }
+
+    .skip-link {
+      position: absolute;
+      left: -9999px;
+      top: 12px;
+      z-index: 100;
+      background: var(--text-primary);
+      color: var(--bg-surface);
+      padding: 10px 16px;
+      border-radius: var(--radius-sm);
+      font-size: 0.875rem;
+      font-weight: 500;
+      text-decoration: none;
+    }
+    .skip-link:focus {
+      left: 12px;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--accent-primary);
+      outline-offset: 2px;
+    }
+
+    .container {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: var(--max-w);
+      margin-inline: auto;
+      padding-inline: 24px;
+    }
+
+    /* Top masthead */
+    .masthead {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      background: rgba(248, 247, 244, 0.86);
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .masthead-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      min-height: 60px;
+      padding-block: 8px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--text-primary);
+      font-weight: 600;
+      font-size: 0.875rem;
+      letter-spacing: -0.01em;
+    }
+
+    .brand-mark {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      border: 1px solid var(--text-primary);
+      display: grid;
+      place-items: center;
+      background: var(--bg-surface);
+      flex-shrink: 0;
+    }
+
+    .brand-mark::after {
+      content: "";
+      width: 8px;
+      height: 8px;
+      border-radius: 2px;
+      background: var(--accent-primary);
+    }
+
+    .top-nav {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .top-nav::-webkit-scrollbar { display: none; }
+
+    .top-nav a {
+      text-decoration: none;
+      color: var(--text-secondary);
+      font-size: 0.8125rem;
+      font-weight: 500;
+      padding: 6px 10px;
+      border-radius: var(--radius-pill);
+      white-space: nowrap;
+      transition: background-color 180ms var(--ease-out), color 180ms var(--ease-out);
+    }
+
+    .top-nav a:hover {
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+    }
+
+    .masthead-meta {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: var(--text-secondary);
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-surface);
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      white-space: nowrap;
+    }
+
+    /* Hero section */
+    .hero {
+      padding-top: 44px;
+      padding-bottom: 28px;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .eyebrow-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .eyebrow-chip {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+    }
+
+    .eyebrow-chip.accent {
+      color: var(--accent-primary);
+      border-color: rgba(29, 78, 216, 0.25);
+      background: var(--accent-primary-soft);
+    }
+
+    .hero h1 {
+      margin: 0 0 14px;
+      font-family: var(--font-serif);
+      font-weight: 400;
+      font-size: clamp(2.5rem, 5.2vw, 4.3rem);
+      line-height: 1.03;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+      max-width: 18ch;
+    }
+
+    .hero h1 em {
+      font-style: italic;
+      color: var(--text-secondary);
+    }
+
+    .hero-subtitle {
+      margin: 0 0 28px;
+      font-size: 1.05rem;
+      color: var(--text-secondary);
+      max-width: 68ch;
+    }
+
+    /* Executive Brief strip */
+    .brief-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .brief-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-md);
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      box-shadow: 0 1px 2px rgba(26, 26, 24, 0.025);
+    }
+
+    .brief-label {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .brief-value {
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      line-height: 1.35;
+    }
+
+    .brief-detail {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      line-height: 1.4;
+    }
+
+    .audit-gaps-strip {
+      margin-top: 16px;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .gap-pill {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 12px 14px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-left: 3px solid var(--accent-risk);
+      border-radius: var(--radius-sm);
+      font-size: 0.82rem;
+      color: var(--text-primary);
+      line-height: 1.4;
+    }
+
+    .gap-pill.amber {
+      border-left-color: var(--accent-warn);
+    }
+
+    .gap-index {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      font-weight: 600;
+      color: var(--accent-risk);
+      flex-shrink: 0;
+      padding-top: 1px;
+    }
+
+    .gap-pill.amber .gap-index {
+      color: var(--accent-warn);
+    }
+
+    /* Interactive 3D Diorama Scrollytelling Section */
+    .atlas-section {
+      padding-top: 40px;
+      padding-bottom: 56px;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .section-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 20px;
+      margin-bottom: 24px;
+    }
+
+    .section-kicker {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent-primary);
+      margin-bottom: 6px;
+      display: block;
+    }
+
+    .section-head h2 {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-weight: 400;
+      font-size: clamp(1.9rem, 3.2vw, 2.65rem);
+      line-height: 1.1;
+      letter-spacing: -0.015em;
+    }
+
+    .section-desc {
+      margin: 0;
+      max-width: 44ch;
+      color: var(--text-secondary);
+      font-size: 0.9rem;
+    }
+
+    .atlas-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.38fr) minmax(300px, 0.62fr);
+      gap: 24px;
+      align-items: start;
+    }
+
+    /* Sticky 3D Viewport Shell */
+    .stage-dock {
+      position: sticky;
+      top: 78px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-soft);
+      overflow: hidden;
+    }
+
+    .stage-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border-hairline);
+      background: rgba(248, 247, 244, 0.65);
+    }
+
+    .stage-title-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .stage-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent-ok);
+      flex-shrink: 0;
+    }
+
+    .stage-dot.fallback {
+      background: var(--accent-warn);
+    }
+
+    .stage-label {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .stage-hint {
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .stage-viewport {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      min-height: 410px;
+      max-height: 600px;
+      background:
+        radial-gradient(circle at 50% 42%, #ffffff 0%, #f3f1ec 68%, #eae7e0 100%);
+      overflow: hidden;
+    }
+
+    #diorama-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: grab;
+      touch-action: none;
+    }
+    #diorama-canvas:active {
+      cursor: grabbing;
+    }
+
+    /* Projected 3D Layer Beacons */
+    .beacons-overlay {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 5;
+      overflow: hidden;
+    }
+
+    .layer-beacon {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      pointer-events: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px 4px 6px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border-hairline);
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      color: var(--text-primary);
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+      box-shadow: 0 2px 10px rgba(26, 26, 24, 0.08);
+      transition: transform 160ms var(--ease-out), border-color 160ms, background-color 160ms, opacity 200ms;
+    }
+
+    .layer-beacon:hover {
+      transform: translate(-50%, -50%) scale(1.04);
+      border-color: var(--text-primary);
+    }
+
+    .layer-beacon[aria-pressed="true"] {
+      border-color: var(--text-primary);
+      background: var(--text-primary);
+      color: var(--bg-surface);
+    }
+
+    .beacon-swatch {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    /* Mode switcher pill bar docked inside viewport */
+    .mode-dock {
+      position: absolute;
+      left: 50%;
+      bottom: 14px;
+      transform: translateX(-50%);
+      z-index: 8;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px;
+      border-radius: var(--radius-pill);
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid var(--border-hairline);
+      box-shadow: 0 6px 20px rgba(26, 26, 24, 0.09);
+      max-width: calc(100% - 24px);
+    }
+
+    .mode-btn {
+      appearance: none;
+      border: 0;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: var(--font-sans);
+      font-size: 0.76rem;
+      font-weight: 500;
+      padding: 6px 12px;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 160ms, color 160ms;
+    }
+
+    .mode-btn:hover {
+      color: var(--text-primary);
+      background: var(--bg-subtle);
+    }
+
+    .mode-btn[aria-pressed="true"] {
+      background: var(--text-primary);
+      color: var(--bg-surface);
+    }
+
+    /* Packet Flow selector bar */
+    .packet-bar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 10px 16px;
+      border-top: 1px solid var(--border-hairline);
+      background: var(--bg-page);
+    }
+    .packet-bar.is-open {
+      display: flex;
+    }
+
+    .packet-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .packet-btn {
+      appearance: none;
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-surface);
+      color: var(--text-secondary);
+      font-family: var(--font-mono);
+      font-size: 0.69rem;
+      padding: 5px 10px;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+      transition: all 150ms var(--ease-out);
+    }
+    .packet-btn:hover {
+      border-color: var(--border-strong);
+      color: var(--text-primary);
+    }
+    .packet-btn[aria-pressed="true"] {
+      color: var(--bg-surface);
+      border-color: transparent;
+    }
+    .packet-btn[data-flow="login"][aria-pressed="true"] { background: var(--accent-ok); }
+    .packet-btn[data-flow="oauth"][aria-pressed="true"] { background: var(--accent-warn); }
+    .packet-btn[data-flow="egress"][aria-pressed="true"] { background: var(--accent-risk); }
+
+    .packet-readout {
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      padding: 10px 16px;
+      border-top: 1px solid var(--border-hairline);
+      background: var(--bg-surface);
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      min-height: 58px;
+    }
+
+    .inspector-badge {
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 3px 8px;
+      border-radius: 4px;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .inspector-copy strong {
+      color: var(--text-primary);
+      display: block;
+      font-size: 0.82rem;
+      margin-bottom: 2px;
+    }
+
+    .inspector-copy span {
+      display: block;
+      color: var(--text-secondary);
+      font-size: 0.78rem;
+      line-height: 1.42;
+    }
+
+    /* Isometric SVG Fallback (shown if WebGL/CDN unavailable or reduced-motion preferred) */
+    .svg-fallback {
+      position: absolute;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 20px 58px;
+    }
+    .stage-viewport.is-fallback .svg-fallback {
+      display: flex;
+    }
+    .stage-viewport.is-fallback #diorama-canvas,
+    .stage-viewport.is-fallback .beacons-overlay {
+      display: none;
+    }
+    .svg-fallback svg {
+      width: 100%;
+      height: 100%;
+      max-width: 560px;
+      overflow: visible;
+    }
+    .svg-layer {
+      cursor: pointer;
+      transition: transform 520ms var(--ease-out), opacity 300ms ease;
+    }
+    .svg-layer:focus-visible {
+      outline: none;
+    }
+    .svg-layer:focus-visible polygon,
+    .svg-layer:hover polygon {
+      stroke-width: 2;
+    }
+
+    /* Scroll chapters column */
+    .chapters-col {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .chapter-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-md);
+      padding: 18px 20px;
+      cursor: pointer;
+      transition: border-color 220ms var(--ease-out), box-shadow 220ms var(--ease-out), transform 220ms var(--ease-out);
+      position: relative;
+      text-align: left;
+      width: 100%;
+      font: inherit;
+      color: inherit;
+    }
+
+    .chapter-card::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 14px;
+      bottom: 14px;
+      width: 3px;
+      border-radius: 0 3px 3px 0;
+      background: transparent;
+      transition: background-color 220ms var(--ease-out);
+    }
+
+    .chapter-card:hover {
+      border-color: var(--border-strong);
+      box-shadow: var(--shadow-soft);
+    }
+
+    .chapter-card.is-active {
+      border-color: var(--text-primary);
+      box-shadow: var(--shadow-hover);
+      background: #ffffff;
+    }
+
+    .chapter-card[data-layer="1"].is-active::before { background: var(--accent-ok); }
+    .chapter-card[data-layer="2"].is-active::before { background: var(--accent-primary); }
+    .chapter-card[data-layer="3"].is-active::before { background: #475569; }
+    .chapter-card[data-layer="4"].is-active::before { background: var(--accent-warn); }
+    .chapter-card[data-layer="5"].is-active::before { background: var(--accent-risk); }
+
+    .chapter-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .chapter-num {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .chapter-tag {
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      padding: 2px 7px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border-hairline);
+      color: var(--text-secondary);
+      background: var(--bg-page);
+    }
+
+    .chapter-card h3 {
+      margin: 0 0 6px;
+      font-size: 0.98rem;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+
+    .chapter-card p {
+      margin: 0;
+      font-size: 0.84rem;
+      color: var(--text-secondary);
+      line-height: 1.48;
+    }
+
+    .chapter-layer-swatch {
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      margin-right: 6px;
+      vertical-align: middle;
+    }
+
+    /* Layer Quick Legend under stage */
+    .layer-strip {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 8px;
+      padding: 10px 16px;
+      border-top: 1px solid var(--border-hairline);
+      background: rgba(248, 247, 244, 0.5);
+    }
+
+    .layer-chip {
+      appearance: none;
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-surface);
+      border-radius: var(--radius-sm);
+      padding: 6px 8px;
+      text-align: left;
+      cursor: pointer;
+      transition: border-color 150ms, background-color 150ms;
+      font-family: var(--font-sans);
+    }
+
+    .layer-chip:hover {
+      border-color: var(--border-strong);
+    }
+
+    .layer-chip[aria-pressed="true"] {
+      border-color: var(--text-primary);
+      background: var(--bg-subtle);
+    }
+
+    .layer-chip-code {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-family: var(--font-mono);
+      font-size: 0.64rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 2px;
+    }
+
+    .layer-chip-name {
+      display: block;
+      font-size: 0.7rem;
+      font-weight: 500;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Domain Filter Tabs & Matrix */
+    .matrix-section {
+      padding-block: 56px;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .tablist-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+      border-bottom: 1px solid var(--border-hairline);
+      margin-bottom: 24px;
+    }
+
+    .tablist {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding-bottom: 1px;
+    }
+    .tablist::-webkit-scrollbar { display: none; }
+
+    .tab-btn {
+      position: relative;
+      appearance: none;
+      border: 0;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: var(--font-sans);
+      font-size: 0.875rem;
+      font-weight: 500;
+      padding: 12px 14px;
+      cursor: pointer;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: color 160ms var(--ease-out);
+    }
+
+    .tab-btn:hover {
+      color: var(--text-primary);
+    }
+
+    .tab-btn[aria-selected="true"] {
+      color: var(--accent-primary);
+    }
+
+    /* Mandatory non-color active indicator via pseudo-element border */
+    .tab-btn[aria-selected="true"]::after {
+      content: "";
+      position: absolute;
+      inset: auto 0 0 0;
+      border-block-end: 2.5px solid var(--accent-primary);
+    }
+
+    .tab-count {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      padding: 1px 6px;
+      border-radius: var(--radius-pill);
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+    }
+
+    .tab-btn[aria-selected="true"] .tab-count {
+      background: var(--accent-primary-soft);
+      color: var(--accent-primary);
+    }
+
+    .matrix-summary {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      padding-bottom: 10px;
+    }
+
+    .matrix-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .finding-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-md);
+      padding: 20px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: border-color 180ms var(--ease-out), box-shadow 180ms var(--ease-out), transform 180ms var(--ease-out);
+    }
+
+    .finding-card:hover {
+      border-color: var(--border-strong);
+      box-shadow: var(--shadow-soft);
+      transform: translateY(-1px);
+    }
+
+    .finding-card[hidden] {
+      display: none;
+    }
+
+    .finding-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .finding-domain {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+
+    .status-chip {
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: var(--radius-pill);
+      border: 1px solid transparent;
+    }
+
+    .status-ok {
+      color: var(--accent-ok);
+      background: var(--accent-ok-soft);
+      border-color: rgba(21, 128, 61, 0.22);
+    }
+    .status-blue {
+      color: var(--accent-primary);
+      background: var(--accent-primary-soft);
+      border-color: rgba(29, 78, 216, 0.22);
+    }
+    .status-warn {
+      color: var(--accent-warn);
+      background: var(--accent-warn-soft);
+      border-color: rgba(180, 83, 9, 0.22);
+    }
+    .status-risk {
+      color: var(--accent-risk);
+      background: var(--accent-risk-soft);
+      border-color: rgba(185, 28, 28, 0.22);
+    }
+
+    .finding-card h3 {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      color: var(--text-primary);
+    }
+
+    .finding-card p {
+      margin: 0;
+      font-size: 0.875rem;
+      color: var(--text-secondary);
+      line-height: 1.55;
+    }
+
+    .finding-foot {
+      margin-top: auto;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border-hairline);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      color: var(--text-muted);
+    }
+
+    .inspect-link {
+      appearance: none;
+      border: 0;
+      background: transparent;
+      color: var(--accent-primary);
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      font-weight: 500;
+      cursor: pointer;
+      padding: 2px 4px;
+      border-radius: 4px;
+    }
+    .inspect-link:hover {
+      background: var(--accent-primary-soft);
+    }
+
+    /* Pricing & Margin Table */
+    .pricing-section {
+      padding-block: 56px;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .pricing-controls {
+      display: inline-flex;
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-surface);
+      padding: 3px;
+      border-radius: var(--radius-pill);
+      gap: 2px;
+    }
+
+    .filter-pill {
+      appearance: none;
+      border: 0;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 0.78rem;
+      font-weight: 500;
+      padding: 6px 12px;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+    }
+
+    .filter-pill:hover {
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+    }
+
+    .filter-pill[aria-pressed="true"],
+    .filter-pill[aria-pressed="true"]:hover {
+      background: var(--text-primary);
+      color: var(--bg-surface);
+    }
+
+    .table-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      box-shadow: var(--shadow-soft);
+    }
+
+    .table-scroll {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.88rem;
+    }
+
+    thead {
+      background: var(--bg-subtle);
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    th {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+      font-weight: 600;
+      padding: 13px 18px;
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 15px 18px;
+      border-bottom: 1px solid var(--border-hairline);
+      color: var(--text-primary);
+      vertical-align: top;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: 0;
+    }
+
+    tbody tr[hidden] {
+      display: none;
+    }
+
+    tbody tr:hover {
+      background: rgba(248, 247, 244, 0.7);
+    }
+
+    .plan-name {
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .price-cell {
+      font-family: var(--font-mono);
+      font-size: 0.84rem;
+      font-weight: 500;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .price-muted {
+      color: var(--accent-risk);
+    }
+
+    .levers-grid {
+      margin-top: 18px;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .lever-card {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-md);
+      padding: 16px 18px;
+    }
+
+    .lever-card .lever-num {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      color: var(--accent-primary);
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      margin-bottom: 6px;
+      display: block;
+    }
+
+    .lever-card h3 {
+      margin: 0 0 4px;
+      font-size: 0.92rem;
+      font-weight: 600;
+    }
+
+    .lever-card p {
+      margin: 0;
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+      line-height: 1.45;
+    }
+
+    /* Interactive Audit Checklist */
+    .checklist-section {
+      padding-block: 56px;
+    }
+
+    .checklist-shell {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-lg);
+      padding: 26px 28px;
+      box-shadow: var(--shadow-soft);
+    }
+
+    .checklist-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    .progress-readout {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+    }
+
+    .progress-pct {
+      font-family: var(--font-serif);
+      font-size: 2.25rem;
+      line-height: 1;
+      color: var(--text-primary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .progress-count {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+    }
+
+    .checklist-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-ghost {
+      appearance: none;
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-page);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 0.8rem;
+      font-weight: 500;
+      padding: 7px 14px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: all 150ms;
+    }
+    .btn-ghost:hover {
+      border-color: var(--border-strong);
+      background: var(--bg-subtle);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 6px;
+      border-radius: var(--radius-pill);
+      background: var(--bg-subtle);
+      overflow: hidden;
+      margin-bottom: 22px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: var(--radius-pill);
+      background: linear-gradient(90deg, var(--accent-primary), var(--accent-ok));
+      transition: width 320ms var(--ease-out);
+    }
+
+    .checklist-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .check-item {
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-md);
+      background: var(--bg-page);
+      transition: border-color 160ms, background-color 160ms;
+    }
+
+    .check-item:hover {
+      border-color: var(--border-strong);
+    }
+
+    .check-item.is-checked {
+      background: rgba(21, 128, 61, 0.045);
+      border-color: rgba(21, 128, 61, 0.35);
+    }
+
+    .check-label {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 14px 16px;
+      cursor: pointer;
+      width: 100%;
+    }
+
+    .check-input {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 19px;
+      height: 19px;
+      border: 1.5px solid var(--border-strong);
+      border-radius: 5px;
+      background: var(--bg-surface);
+      flex-shrink: 0;
+      margin-top: 2px;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      transition: all 140ms var(--ease-out);
+    }
+
+    .check-input:checked {
+      background: var(--accent-ok);
+      border-color: var(--accent-ok);
+    }
+
+    .check-input:checked::after {
+      content: "";
+      width: 10px;
+      height: 6px;
+      border-left: 2px solid #ffffff;
+      border-bottom: 2px solid #ffffff;
+      transform: rotate(-45deg) translateY(-1px);
+    }
+
+    .check-num {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      color: var(--text-muted);
+      margin-right: 6px;
+    }
+
+    .check-text {
+      font-size: 0.86rem;
+      color: var(--text-primary);
+      line-height: 1.45;
+      transition: color 160ms;
+    }
+
+    .check-item.is-checked .check-text {
+      color: var(--text-secondary);
+      text-decoration: line-through;
+      text-decoration-color: rgba(21, 128, 61, 0.45);
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    /* Footer */
+    .footer {
+      border-top: 1px solid var(--border-hairline);
+      padding-block: 28px 40px;
+      color: var(--text-muted);
+      font-size: 0.8rem;
+    }
+
+    .footer-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .footer code {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      background: var(--bg-subtle);
+      padding: 2px 6px;
+      border-radius: 4px;
+      color: var(--text-secondary);
+    }
+
+    /* Reveal animation base */
+    .reveal {
+      opacity: 1;
+      transform: none;
+      transition: opacity 520ms var(--ease-out), transform 520ms var(--ease-out);
+    }
+    .js-reveal-armed .reveal {
+      opacity: 0;
+      transform: translateY(14px);
+    }
+    .js-reveal-armed .reveal.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Reduced motion */
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+      .js-reveal-armed .reveal {
+        opacity: 1;
+        transform: none;
+      }
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 1024px) {
+      .brief-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .atlas-layout {
+        grid-template-columns: 1fr;
+      }
+      .stage-dock {
+        position: relative;
+        top: 0;
+      }
+      .chapters-col {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .audit-gaps-strip {
+        grid-template-columns: 1fr;
+      }
+      .levers-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .container {
+        padding-inline: 16px;
+      }
+      .masthead-meta {
+        display: none;
+      }
+      .section-head {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      .brief-grid,
+      .chapters-col,
+      .matrix-grid,
+      .checklist-list {
+        grid-template-columns: 1fr;
+      }
+      .layer-strip {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .stage-viewport {
+        min-height: 330px;
+      }
+      .stage-hint {
+        display: none;
+      }
+      .checklist-shell {
+        padding: 20px 16px;
+      }
+      .mode-btn {
+        font-size: 0.72rem;
+        padding: 6px 10px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-grid-bg" aria-hidden="true"></div>
+  <a href="#main" class="skip-link">Skip to main content</a>
+
+  <header class="masthead">
+    <div class="container masthead-inner">
+      <a href="#top" class="brand">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span>OpenAI Dots Teardown</span>
+      </a>
+      <nav class="top-nav" aria-label="Primary sections">
+        <a href="#diorama">3D Trust Stack</a>
+        <a href="#matrix">Findings Matrix</a>
+        <a href="#pricing">Pricing &amp; Margins</a>
+        <a href="#checklist">Audit Checklist</a>
+      </nav>
+      <span class="masthead-meta">LAUNCH · SEPT 29, 2026</span>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- Hero & Executive Brief -->
+    <section id="top" class="hero">
+      <div class="container">
+        <div class="eyebrow-row">
+          <span class="eyebrow-chip accent">Architectural Security Teardown</span>
+          <span class="eyebrow-chip">Zero-Build Static Atlas</span>
+          <span class="eyebrow-chip">Source: docs/content-data.md</span>
+        </div>
+
+        <h1>OpenAI Dots <em>Trust-Boundary</em> Stack</h1>
+        <p class="hero-subtitle">
+          An interactive architectural teardown of OpenAI’s always-on agent runtime (launched September 29, 2026)—mapping per-dot cloud VM isolation, out-of-band credential injection, shared plugin OAuth blast radius, and unverified L7 egress gaps.
+        </p>
+
+        <div class="brief-grid" role="region" aria-label="Executive brief summary">
+          <div class="brief-card">
+            <span class="brief-label">Product &amp; Launch</span>
+            <span class="brief-value">OpenAI Dots</span>
+            <span class="brief-detail">Launched September 29, 2026</span>
+          </div>
+          <div class="brief-card">
+            <span class="brief-label">Runtime Architecture</span>
+            <span class="brief-value">Dedicated Per-Dot Cloud VM</span>
+            <span class="brief-detail">Always-on agent running GPT-6 Astra / GPT-6.1 Terra</span>
+          </div>
+          <div class="brief-card">
+            <span class="brief-label">Verified Strengths</span>
+            <span class="brief-value">Out-of-Band Login &amp; Gate</span>
+            <span class="brief-detail">Credential injection, out-of-model Auto-review, clean human takeover</span>
+          </div>
+          <div class="brief-card">
+            <span class="brief-label">Ecosystem Footprint</span>
+            <span class="brief-value">4,000+ Plugins + Browser</span>
+            <span class="brief-detail">API-first where connected; saved-card checkout behind approval</span>
+          </div>
+        </div>
+
+        <div class="audit-gaps-strip" role="region" aria-label="Top three audit gaps">
+          <div class="gap-pill amber">
+            <span class="gap-index">GAP 01</span>
+            <span><strong>Shared plugin OAuth scopes</strong> across Dots, ChatGPT, ChatGPT Work, and Codex shift blast radius to API tokens.</span>
+          </div>
+          <div class="gap-pill">
+            <span class="gap-index">GAP 02</span>
+            <span><strong>Unverified L7 egress filtering</strong> against covert exfiltration (bodiless GET/HEAD/OPTIONS, DNS tunneling, query-param leakage).</span>
+          </div>
+          <div class="gap-pill">
+            <span class="gap-index">GAP 03</span>
+            <span><strong>No published chargeback guarantee</strong> or platform purchase protection for agent-initiated saved-card purchases.</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3D Interactive Diorama & Scroll-Linked Chapters -->
+    <section id="diorama" class="atlas-section">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="section-kicker">Interactive Maquette · 5-Layer Stack</span>
+            <h2>Trust-Boundary Diorama</h2>
+          </div>
+          <p class="section-desc">
+            Scroll through the chapters to explode the architectural stack, drag to orbit, click any layer beacon, or simulate live packet traces across verified gates and open gaps.
+          </p>
+        </div>
+
+        <div class="atlas-layout">
+          <!-- Docked 3D Stage -->
+          <div class="stage-dock">
+            <div class="stage-header">
+              <div class="stage-title-group">
+                <span class="stage-dot" id="renderer-dot" aria-hidden="true"></span>
+                <span class="stage-label" id="renderer-status">Initializing 3D architectural stage…</span>
+              </div>
+              <span class="stage-hint" id="stage-hint">Drag to orbit · Scroll to zoom</span>
+            </div>
+
+            <div class="stage-viewport" id="stage-viewport">
+              <canvas id="diorama-canvas" aria-label="Interactive 3D architectural diorama of the five OpenAI Dots trust-boundary layers"></canvas>
+
+              <!-- Projected 3D Beacons -->
+              <div class="beacons-overlay" id="beacons-overlay" aria-label="3D layer selection beacons"></div>
+
+              <!-- Crisp Isometric SVG Fallback -->
+              <div class="svg-fallback" id="svg-fallback" aria-label="Interactive isometric SVG diagram of the OpenAI Dots trust-boundary stack">
+                <svg viewBox="0 0 600 430" role="img" aria-label="Five-layer OpenAI Dots trust-boundary stack">
+                  <defs>
+                    <filter id="softShadow" x="-15%" y="-15%" width="130%" height="140%">
+                      <feDropShadow dx="0" dy="10" stdDeviation="10" flood-color="#1a1a18" flood-opacity="0.08" />
+                    </filter>
+                  </defs>
+                  <!-- Plinth -->
+                  <polygon points="300,392 92,318 300,248 508,318" fill="#efede8" stroke="#dcdad3" stroke-width="1.2" filter="url(#softShadow)" />
+                  <polygon points="92,318 300,392 300,406 92,332" fill="#e5e2db" stroke="#dcdad3" stroke-width="1" />
+                  <polygon points="508,318 300,392 300,406 508,332" fill="#dcdad3" stroke="#cbc7bd" stroke-width="1" />
+
+                  <!-- Layer 5: External Egress -->
+                  <g class="svg-layer" data-layer="5" tabindex="0" role="button" aria-label="Layer 5: External Egress and Merchant Edge">
+                    <polygon points="300,256 126,196 300,136 474,196" fill="rgba(185,28,28,0.11)" stroke="#b91c1c" stroke-width="1.5" stroke-dasharray="6 4" />
+                    <text x="300" y="200" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" fill="#b91c1c" font-weight="600">L5 · EXTERNAL EGRESS &amp; MERCHANT EDGE</text>
+                  </g>
+
+                  <!-- Layer 4: Shared OAuth Bus -->
+                  <g class="svg-layer" data-layer="4" tabindex="0" role="button" aria-label="Layer 4: Shared Plugin OAuth Bus">
+                    <polygon points="300,222 140,166 300,110 460,166" fill="rgba(180,83,9,0.13)" stroke="#b45309" stroke-width="1.5" />
+                    <text x="300" y="170" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" fill="#b45309" font-weight="600">L4 · SHARED PLUGIN OAUTH BUS</text>
+                  </g>
+
+                  <!-- Layer 3: Dedicated Per-Dot Cloud VM -->
+                  <g class="svg-layer" data-layer="3" tabindex="0" role="button" aria-label="Layer 3: Dedicated Per-Dot Cloud VM">
+                    <polygon points="300,188 152,136 300,84 448,136" fill="rgba(255,255,255,0.88)" stroke="#475569" stroke-width="1.5" />
+                    <rect x="218" y="122" width="66" height="28" rx="4" fill="#efede8" stroke="#475569" stroke-width="1" />
+                    <rect x="316" y="122" width="66" height="28" rx="4" fill="#efede8" stroke="#475569" stroke-width="1" />
+                    <text x="251" y="140" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9" fill="#1a1a18">DOT A</text>
+                    <text x="349" y="140" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9" fill="#1a1a18">DOT B</text>
+                  </g>
+
+                  <!-- Layer 2: Auto-Review Gate -->
+                  <g class="svg-layer" data-layer="2" tabindex="0" role="button" aria-label="Layer 2: Out-of-Model Auto-Review Gate">
+                    <polygon points="300,150 158,100 300,50 442,100" fill="rgba(29,78,216,0.12)" stroke="#1d4ed8" stroke-width="1.5" />
+                    <text x="300" y="104" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" fill="#1d4ed8" font-weight="600">L2 · AUTO-REVIEW GATE &amp; RULES</text>
+                  </g>
+
+                  <!-- Layer 1: User & Human Takeover -->
+                  <g class="svg-layer" data-layer="1" tabindex="0" role="button" aria-label="Layer 1: User and Human Takeover Plane">
+                    <polygon points="300,112 168,66 300,20 432,66" fill="rgba(21,128,61,0.12)" stroke="#15803d" stroke-width="1.6" />
+                    <text x="300" y="70" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" fill="#15803d" font-weight="600">L1 · HUMAN TAKEOVER PORTAL</text>
+                  </g>
+                </svg>
+              </div>
+
+              <!-- Docked Mode Switcher Pill Bar -->
+              <div class="mode-dock" role="group" aria-label="3D view modes">
+                <button type="button" class="mode-btn" data-mode="overview" aria-pressed="true">Overview</button>
+                <button type="button" class="mode-btn" data-mode="exploded" aria-pressed="false">Exploded</button>
+                <button type="button" class="mode-btn" data-mode="packet" aria-pressed="false">Simulate Packet</button>
+              </div>
+            </div>
+
+            <!-- Packet Simulation Flow Selector -->
+            <div class="packet-bar" id="packet-bar" role="group" aria-label="Packet trace flows">
+              <div class="packet-buttons">
+                <button type="button" class="packet-btn" data-flow="login" aria-pressed="true">1 · Out-of-Band Login</button>
+                <button type="button" class="packet-btn" data-flow="oauth" aria-pressed="false">2 · OAuth Fan-Out</button>
+                <button type="button" class="packet-btn" data-flow="egress" aria-pressed="false">3 · L7 Egress Probe</button>
+              </div>
+              <span class="stage-hint" style="color: var(--text-secondary);">Active trace looping</span>
+            </div>
+
+            <!-- Live Inspector Readout -->
+            <div class="packet-readout" id="inspector-readout" aria-live="polite">
+              <span class="inspector-badge status-blue" id="inspector-badge">L1–L5</span>
+              <div class="inspector-copy">
+                <strong id="inspector-title">Assembled Trust-Boundary Stack</strong>
+                <span id="inspector-desc">Select a layer beacon, switch to Exploded view, or run a packet trace to inspect credential injection, Auto-review rules, dedicated per-dot VMs, shared OAuth scopes, and the unverified L7 egress edge.</span>
+              </div>
+            </div>
+
+            <!-- Quick Layer Selector Strip -->
+            <div class="layer-strip" role="group" aria-label="Jump to trust boundary layer">
+              <button type="button" class="layer-chip" data-layer-jump="1" aria-pressed="false">
+                <span class="layer-chip-code"><span class="beacon-swatch" style="background: var(--accent-ok)"></span>L1</span>
+                <span class="layer-chip-name">Takeover</span>
+              </button>
+              <button type="button" class="layer-chip" data-layer-jump="2" aria-pressed="false">
+                <span class="layer-chip-code"><span class="beacon-swatch" style="background: var(--accent-primary)"></span>L2</span>
+                <span class="layer-chip-name">Auto-Review</span>
+              </button>
+              <button type="button" class="layer-chip" data-layer-jump="3" aria-pressed="false">
+                <span class="layer-chip-code"><span class="beacon-swatch" style="background: #475569"></span>L3</span>
+                <span class="layer-chip-name">Cloud VM</span>
+              </button>
+              <button type="button" class="layer-chip" data-layer-jump="4" aria-pressed="false">
+                <span class="layer-chip-code"><span class="beacon-swatch" style="background: var(--accent-warn)"></span>L4</span>
+                <span class="layer-chip-name">OAuth Bus</span>
+              </button>
+              <button type="button" class="layer-chip" data-layer-jump="5" aria-pressed="false">
+                <span class="layer-chip-code"><span class="beacon-swatch" style="background: var(--accent-risk)"></span>L5</span>
+                <span class="layer-chip-name">L7 Egress</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Editorial Scroll Chapters -->
+          <div class="chapters-col" aria-label="Teardown scroll chapters">
+            <button type="button" class="chapter-card is-active" data-chapter="0" data-layer="1" data-target-mode="overview">
+              <div class="chapter-meta">
+                <span class="chapter-num"><span class="chapter-layer-swatch" style="background: var(--accent-ok)"></span>01 · Executive Brief</span>
+                <span class="chapter-tag">Layer 1 · Emerald</span>
+              </div>
+              <h3>Out-of-Band Credential &amp; Human Takeover</h3>
+              <p>For supported sign-in flows, Dots pauses and surfaces a secure login form that injects credentials directly into the browser environment out-of-band without exposing raw passwords to the model. Password changes and financial account transfers always hand back to the user.</p>
+            </button>
+
+            <button type="button" class="chapter-card" data-chapter="1" data-layer="2" data-target-mode="exploded">
+              <div class="chapter-meta">
+                <span class="chapter-num"><span class="chapter-layer-swatch" style="background: var(--accent-primary)"></span>02 · Security &amp; Isolation</span>
+                <span class="chapter-tag">Layer 2 · Blue</span>
+              </div>
+              <h3>Out-of-Model Auto-Review Gate</h3>
+              <p>Drafting vs. committing is enforced outside the model via built-in hard blocks (read-only proactive research, forced handoff for password changes and transfers), editable Custom Rules, and an Auto-review safety check the dot cannot disable.</p>
+            </button>
+
+            <button type="button" class="chapter-card" data-chapter="2" data-layer="3" data-target-mode="exploded">
+              <div class="chapter-meta">
+                <span class="chapter-num"><span class="chapter-layer-swatch" style="background: #475569"></span>03 · Autonomy &amp; Memory</span>
+                <span class="chapter-tag">Layer 3 · Slate</span>
+              </div>
+              <h3>Dedicated Per-Dot Cloud VM</h3>
+              <p>Each dot runs on its own separate cloud computer housing GPT-6 Astra / GPT-6.1 Terra—eliminating shared VM filesystem collisions. Memory syncs bi-directionally with ChatGPT, while no Git-style version control, diffing, or one-click rollback is documented for learned routines.</p>
+            </button>
+
+            <button type="button" class="chapter-card" data-chapter="3" data-layer="5" data-target-mode="packet" data-target-flow="egress">
+              <div class="chapter-meta">
+                <span class="chapter-num"><span class="chapter-layer-swatch" style="background: var(--accent-risk)"></span>04 · Unit Economics &amp; Edge</span>
+                <span class="chapter-tag">Layer 5 · Crimson</span>
+              </div>
+              <h3>Egress Gaps, 4,000+ Plugins &amp; Saved Cards</h3>
+              <p>OpenAI does not publish fine-grained L7 egress-filtering specs (bodiless GET/HEAD/OPTIONS, DNS tunneling, or query-param leakage). Saved merchant cards require confirmation, with no documented proprietary single-use virtual card rail or platform chargeback guarantee.</p>
+            </button>
+
+            <button type="button" class="chapter-card" data-chapter="4" data-layer="4" data-target-mode="packet" data-target-flow="oauth">
+              <div class="chapter-meta">
+                <span class="chapter-num"><span class="chapter-layer-swatch" style="background: var(--accent-warn)"></span>05 · Multi-Agent Dynamics</span>
+                <span class="chapter-tag">Layer 4 · Amber</span>
+              </div>
+              <h3>Shared Plugin OAuth Bus &amp; Delegation</h3>
+              <p>Plugin permissions are shared across Dots, ChatGPT, ChatGPT Work, and Codex—shifting cross-bot blast radius to shared OAuth/API scopes. Stopping a parent dot does not stop already-delegated Work or Codex threads, which keep running and billing separately.</p>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Domain Filter Tabs & Trust-Boundary Matrix -->
+    <section id="matrix" class="matrix-section">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="section-kicker">Ground-Truth Findings · 14 Controls &amp; Gaps</span>
+            <h2>Trust-Boundary Matrix</h2>
+          </div>
+          <p class="section-desc">
+            Filter every verified finding across the four teardown domains from <code>docs/content-data.md</code>. Use arrow keys to switch tabs.
+          </p>
+        </div>
+
+        <div class="tablist-wrap">
+          <div class="tablist" role="tablist" aria-label="Teardown domains">
+            <button type="button" class="tab-btn" role="tab" id="tab-all" aria-selected="true" aria-controls="matrix-panel" data-domain="all">
+              All <span class="tab-count">14</span>
+            </button>
+            <button type="button" class="tab-btn" role="tab" id="tab-security" aria-selected="false" aria-controls="matrix-panel" data-domain="security" tabindex="-1">
+              Security <span class="tab-count">4</span>
+            </button>
+            <button type="button" class="tab-btn" role="tab" id="tab-autonomy" aria-selected="false" aria-controls="matrix-panel" data-domain="autonomy" tabindex="-1">
+              Autonomy <span class="tab-count">4</span>
+            </button>
+            <button type="button" class="tab-btn" role="tab" id="tab-economics" aria-selected="false" aria-controls="matrix-panel" data-domain="economics" tabindex="-1">
+              Economics <span class="tab-count">4</span>
+            </button>
+            <button type="button" class="tab-btn" role="tab" id="tab-multi-agent" aria-selected="false" aria-controls="matrix-panel" data-domain="multi-agent" tabindex="-1">
+              Multi-Agent <span class="tab-count">2</span>
+            </button>
+          </div>
+          <span class="matrix-summary" id="matrix-count-label" aria-live="polite">Showing 14 of 14 findings</span>
+        </div>
+
+        <div id="matrix-panel" role="tabpanel" aria-labelledby="tab-all">
+          <div class="matrix-grid" id="matrix-grid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Pricing & Margin Table -->
+    <section id="pricing" class="pricing-section">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="section-kicker">Unit Economics · All 6 Published Tiers</span>
+            <h2>Pricing &amp; Margin Model</h2>
+          </div>
+          <div class="pricing-controls" role="group" aria-label="Filter pricing tiers">
+            <button type="button" class="filter-pill" data-pricing-filter="all" aria-pressed="true">All Tiers (6)</button>
+            <button type="button" class="filter-pill" data-pricing-filter="eligible" aria-pressed="false">Dots-Eligible (5)</button>
+          </div>
+        </div>
+
+        <div class="table-card reveal">
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">Plan</th>
+                  <th scope="col">Monthly Price</th>
+                  <th scope="col">Eligibility</th>
+                  <th scope="col">Notes</th>
+                </tr>
+              </thead>
+              <tbody id="pricing-tbody">
+                <tr data-eligible="false">
+                  <td class="plan-name">Free / Go / Plus</td>
+                  <td class="price-cell price-muted">Not eligible</td>
+                  <td><span class="status-chip status-risk">Blocked</span></td>
+                  <td>Usage credits do not unlock Dots</td>
+                </tr>
+                <tr data-eligible="true">
+                  <td class="plan-name">Pro 100</td>
+                  <td class="price-cell">$100/mo</td>
+                  <td><span class="status-chip status-ok">Eligible</span></td>
+                  <td>Entry tier for first Dot</td>
+                </tr>
+                <tr data-eligible="true">
+                  <td class="plan-name">Pro 200</td>
+                  <td class="price-cell">$200/mo</td>
+                  <td><span class="status-chip status-ok">Eligible</span></td>
+                  <td>Higher included usage allowance</td>
+                </tr>
+                <tr data-eligible="true">
+                  <td class="plan-name">Pro 500</td>
+                  <td class="price-cell">$500/mo</td>
+                  <td><span class="status-chip status-blue">Highest</span></td>
+                  <td>Highest allowance + Astra Ultra</td>
+                </tr>
+                <tr data-eligible="true">
+                  <td class="plan-name">Business Premium</td>
+                  <td class="price-cell">$125/mo ($100 annual)</td>
+                  <td><span class="status-chip status-ok">Team</span></td>
+                  <td>Min 2 paid seats</td>
+                </tr>
+                <tr data-eligible="true">
+                  <td class="plan-name">Enterprise</td>
+                  <td class="price-cell">Contract</td>
+                  <td><span class="status-chip status-warn">Billing Jan 14, 2027</span></td>
+                  <td>Free through Jan 13, 2027; billing starts Jan 14, 2027</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="levers-grid reveal">
+          <div class="lever-card">
+            <span class="lever-num">LEVER 01 · SUBSCRIPTION FLOOR</span>
+            <h3>No Free Tier</h3>
+            <p>High monthly entry pricing ($100/mo Pro 100; Business Premium min 2 paid seats) absorbs dedicated always-on cloud VM overhead.</p>
+          </div>
+          <div class="lever-card">
+            <span class="lever-num">LEVER 02 · MODEL ROUTING</span>
+            <h3>GPT-6 Astra + GPT-6.1 Terra</h3>
+            <p>Pairs flagship reasoning (GPT-6 Astra) with cheaper GPT-6.1 Terra routing to control inference costs across long-running background tasks.</p>
+          </div>
+          <div class="lever-card">
+            <span class="lever-num">LEVER 03 · UNBUNDLED DELEGATION</span>
+            <h3>Separate Work / Codex Billing</h3>
+            <p>Delegated ChatGPT Work and Codex threads continue running and billing separately even when the parent Dot is paused.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive Evaluator Audit Checklist -->
+    <section id="checklist" class="checklist-section">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="section-kicker">Pre-Rollout Governance · Persisted Locally</span>
+            <h2>Evaluator Audit Checklist</h2>
+          </div>
+          <p class="section-desc">
+            Track the 8 mandatory review controls before enabling OpenAI Dots for your team. State persists automatically in browser <code>localStorage</code>.
+          </p>
+        </div>
+
+        <div class="checklist-shell reveal">
+          <div class="checklist-header">
+            <div class="progress-readout">
+              <span class="progress-pct" id="progress-pct">0%</span>
+              <span class="progress-count" id="progress-count">0 of 8 controls verified</span>
+            </div>
+            <div class="checklist-actions">
+              <button type="button" class="btn-ghost" id="copy-checklist-btn">Copy summary</button>
+              <button type="button" class="btn-ghost" id="reset-checklist-btn">Reset checklist</button>
+            </div>
+          </div>
+
+          <div class="progress-track" role="progressbar" aria-label="Audit checklist completion" aria-valuemin="0" aria-valuemax="8" aria-valuenow="0" id="progress-bar">
+            <div class="progress-fill" id="progress-fill"></div>
+          </div>
+
+          <ul class="checklist-list" id="checklist-list"></ul>
+          <p class="sr-only" id="checklist-live" aria-live="polite"></p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <span>OpenAI Dots Security Teardown · Zero-build single-file <code>index.html</code> · Grounded in <code>docs/content-data.md</code></span>
+      <span>No invented metrics or CVEs · Respects <code>prefers-reduced-motion</code></span>
+    </div>
+  </footer>
+
+  <script>
+    (() => {
+      "use strict";
+
+      /* ---------------------------------------------------------------
+         1. Ground-Truth Data (Verbatim from docs/content-data.md)
+      --------------------------------------------------------------- */
+      const LAYERS = {
+        1: {
+          code: "L1",
+          name: "User & Human Takeover Plane",
+          short: "Human Takeover",
+          color: "#15803d",
+          hex: 0x15803d,
+          badgeClass: "status-ok",
+          desc: "Clean browser/login handoff portal for out-of-band credential injection, MFA/CAPTCHA takeover, and forced handoff for password changes or financial transfers."
+        },
+        2: {
+          code: "L2",
+          name: "Out-of-Model Auto-Review Gate",
+          short: "Auto-Review Gate",
+          color: "#1d4ed8",
+          hex: 0x1d4ed8,
+          badgeClass: "status-blue",
+          desc: "Deterministic Custom Rules, read-only proactive-research locks, and out-of-model Auto-review safety checks that the dot cannot disable."
+        },
+        3: {
+          code: "L3",
+          name: "Dedicated Per-Dot Cloud VM",
+          short: "Per-Dot Cloud VM",
+          color: "#475569",
+          hex: 0x64748b,
+          badgeClass: "status-blue",
+          desc: "Isolated per-dot cloud computer housing GPT-6 Astra / GPT-6.1 Terra nodes (no shared VM filesystem between bots). Memory syncs bi-directionally with ChatGPT."
+        },
+        4: {
+          code: "L4",
+          name: "Shared Plugin OAuth Bus",
+          short: "Shared OAuth Bus",
+          color: "#b45309",
+          hex: 0xb45309,
+          badgeClass: "status-warn",
+          desc: "Shared user-scoped plugin permissions connecting Dots, ChatGPT, ChatGPT Work, and Codex—shifting cross-bot blast radius to OAuth/API scopes."
+        },
+        5: {
+          code: "L5",
+          name: "External Egress & Merchant Edge",
+          short: "Egress & Edge",
+          color: "#b91c1c",
+          hex: 0xb91c1c,
+          badgeClass: "status-risk",
+          desc: "4,000+ plugins, saved-card checkout behind approval gates, and the unverified L7 egress gap (bodiless GET/HEAD/OPTIONS, DNS tunneling, query-param leakage)."
+        }
+      };
+
+      const PACKET_FLOWS = {
+        login: {
+          label: "Flow 1 · Out-of-Band Login",
+          badgeClass: "status-ok",
+          color: 0x15803d,
+          summary: "User → L1 Secure Form → L3 Authenticated Browser Session. Raw passwords are injected out-of-band without exposing credentials to the model. Pasting secrets into chat bypasses this boundary."
+        },
+        oauth: {
+          label: "Flow 2 · OAuth Fan-Out",
+          badgeClass: "status-warn",
+          color: 0xb45309,
+          summary: "L3 Dot VM → L4 Shared Plugin OAuth Bus → ChatGPT / Work / Codex. Cross-bot blast radius lives in shared OAuth scopes; pausing the parent dot does not stop already-delegated Work or Codex threads."
+        },
+        egress: {
+          label: "Flow 3 · L7 Egress Probe",
+          badgeClass: "status-risk",
+          color: 0xb91c1c,
+          summary: "L3 Dot VM → L2 Auto-Review → L5 Unverified Egress Edge. Fine-grained L7 egress specs (GET/HEAD/OPTIONS, DNS tunneling, query-param leakage) are not published. Place an external proxy/MCP gateway in front of internal APIs."
+        }
+      };
+
+      const FINDINGS = [
+        // 1. Security, Isolation & Blast Radius
+        {
+          domain: "security",
+          domainLabel: "Security",
+          title: "Credential Trust Boundary",
+          status: "Strength",
+          statusClass: "status-ok",
+          layer: 1,
+          body: "For supported sign-in flows, Dots pauses and surfaces a secure login form that injects credentials directly into the browser environment out-of-band without exposing raw passwords to the model. Once signed in, the dot operates inside that authenticated session. Passwords pasted directly into chat, documents, or plugins bypass this boundary."
+        },
+        {
+          domain: "security",
+          domainLabel: "Security",
+          title: "Multi-Bot VM Isolation",
+          status: "Shared Scope",
+          statusClass: "status-warn",
+          layer: 4,
+          body: "Each dot runs on its own separate cloud computer rather than sharing a single persistent VM across all user bots. Plugin permissions are shared across Dots, ChatGPT, ChatGPT Work, and Codex, shifting cross-bot blast radius from the filesystem to shared OAuth/API scopes."
+        },
+        {
+          domain: "security",
+          domainLabel: "Security",
+          title: "Egress Filtering & Covert Exfiltration",
+          status: "Unverified Gap",
+          statusClass: "status-risk",
+          layer: 5,
+          body: "OpenAI does not publish fine-grained L7 egress-filtering specs (e.g., blocking bodiless GET/HEAD/OPTIONS requests, DNS tunneling, or query-param leakage to allowlisted domains). Mitigations rely on read-only proactive-research tool restrictions, Auto-review, and safety monitoring. External HTTP egress proxy / MCP gateway recommended for internal APIs."
+        },
+        {
+          domain: "security",
+          domainLabel: "Security",
+          title: "CAPTCHA, MFA & Payment Walls",
+          status: "Control",
+          statusClass: "status-ok",
+          layer: 1,
+          body: "Supports clean human-in-the-loop takeover handoffs. Password changes and transfers between financial accounts must be handed back to the user. Saved-card purchases require explicit confirmation."
+        },
+        // 2. Autonomy, Memory & Failure Modes
+        {
+          domain: "autonomy",
+          domainLabel: "Autonomy",
+          title: "Memory & Skill Auditing/Rollback",
+          status: "Partial Gap",
+          statusClass: "status-warn",
+          layer: 3,
+          body: "Memory is shared bi-directionally between ChatGPT and the dot (can be disabled in ChatGPT Memory settings). Live work is inspectable on the dot's computer; past/background actions appear in Activity View; Custom Rules are editable in settings. No Git-style version control, diffing, or one-click rollback documented for learned routines."
+        },
+        {
+          domain: "autonomy",
+          domainLabel: "Autonomy",
+          title: "3:00 AM Compounding Loops",
+          status: "Watchpoint",
+          statusClass: "status-warn",
+          layer: 2,
+          body: "Proactive research runs read-only and cannot mutate external state or drive the browser. Activity View lets users pause/redirect work and safety monitoring can halt suspicious loops. OpenAI has not published deterministic per-task circuit breakers. Delegated Work/Codex threads continue running and billing separately even if the parent dot is paused."
+        },
+        {
+          domain: "autonomy",
+          domainLabel: "Autonomy",
+          title: "Drafting vs. Committing (Approval Gates)",
+          status: "Strength",
+          statusClass: "status-blue",
+          layer: 2,
+          body: "Enforced outside the model via built-in hard blocks (read-only proactive research, forced handoff for password changes and financial transfers) plus Custom Rules and an Auto-review safety check that the dot cannot disable."
+        },
+        {
+          domain: "autonomy",
+          domainLabel: "Autonomy",
+          title: "Multi-Party State & Indirect Prompt Injection",
+          status: "Residual Risk",
+          statusClass: "status-risk",
+          layer: 2,
+          body: "Mitigated via GPT-6 Astra / 6.1 Terra model safeguards, out-of-model Auto-review, and monitoring rather than a formally guaranteed data/instruction separation boundary. OpenAI warns dots can still make mistakes on consequential tasks."
+        },
+        // 3. Platform Friction & Unit Economics
+        {
+          domain: "economics",
+          domainLabel: "Economics",
+          title: "Surviving Merchant & Platform Pushback",
+          status: "Ecosystem",
+          statusClass: "status-blue",
+          layer: 5,
+          body: "Pairs cloud browser automation with 4,000+ plugin integrations (API-first where connected). Uses saved merchant cards behind mandatory approval gates rather than a documented proprietary single-use virtual card rail."
+        },
+        {
+          domain: "economics",
+          domainLabel: "Economics",
+          title: "Transaction Liability",
+          status: "Audit Gap",
+          statusClass: "status-risk",
+          layer: 5,
+          body: "No documented platform purchase protection or chargeback guarantee. Users must review consequential work and confirm purchases before execution; financial liability remains under standard card-network/user terms."
+        },
+        {
+          domain: "economics",
+          domainLabel: "Economics",
+          title: "Compute Economics & Margin Levers",
+          status: "Unit Economics",
+          statusClass: "status-blue",
+          layer: 3,
+          body: "No free tier. Costs absorbed via high subscription floors, model routing (GPT-6 Astra + cheaper GPT-6.1 Terra), and unbundled billing for spawned Work/Codex threads."
+        },
+        {
+          domain: "economics",
+          domainLabel: "Economics",
+          title: "Context Portability",
+          status: "Lock-In",
+          statusClass: "status-warn",
+          layer: 3,
+          body: "No documented open-format export for learned routines, Custom Rules, or shared memory graph."
+        },
+        // 4. Multi-Agent & Team Dynamics
+        {
+          domain: "multi-agent",
+          domainLabel: "Multi-Agent",
+          title: "Handoff Synchronization",
+          status: "Shared State",
+          statusClass: "status-warn",
+          layer: 4,
+          body: "Delegates subtasks to ChatGPT Work and Codex and aggregates results back. Separate cloud VMs prevent local filesystem collisions, though stopping a dot does not stop already-delegated Work or Codex threads. No distributed locks documented for concurrent CRM/API writes."
+        },
+        {
+          domain: "multi-agent",
+          domainLabel: "Multi-Agent",
+          title: "Workspace Identity & OAuth Scoping",
+          status: "Admin Control",
+          statusClass: "status-blue",
+          layer: 4,
+          body: "Defaults to owner's shared plugin permissions across connected apps. Organizations and users can provision separate Slack/email identities for specialist dots. OpenAI is partnering with Microsoft for Agent 365. Enterprise admins can pause or disable any dot centrally via Admin Console -> Dots."
+        }
+      ];
+
+      const CHECKLIST_ITEMS = [
+        "Verify no raw passwords or API keys are pasted into chat, docs, or plugin prompts.",
+        "Audit shared plugin OAuth scopes across Dots, ChatGPT, ChatGPT Work, and Codex.",
+        "Place an external HTTP egress proxy or MCP gateway in front of sensitive internal APIs.",
+        "Confirm delegated Work/Codex threads are explicitly checked when pausing a parent dot.",
+        "Configure Custom Rules for any external write, send, or checkout action.",
+        "Provision dedicated Slack/email service identities for team-facing specialist dots.",
+        "Verify Enterprise Admin Console -> Dots kill-switch access before rollout.",
+        "Confirm billing/liability policy for saved-card purchases prior to team adoption."
+      ];
+
+      const STORAGE_KEY = "openai-dots-audit-checklist-v1";
+      const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+      /* ---------------------------------------------------------------
+         2. Hydrate Trust-Boundary Matrix & Accessible Tabs
+      --------------------------------------------------------------- */
+      const matrixGrid = document.getElementById("matrix-grid");
+      const matrixPanel = document.getElementById("matrix-panel");
+      const matrixCountLabel = document.getElementById("matrix-count-label");
+      const tabButtons = Array.from(document.querySelectorAll(".tab-btn"));
+
+      function renderFindings() {
+        matrixGrid.innerHTML = FINDINGS.map((item, idx) => `
+          <article class="finding-card" data-domain="${item.domain}" data-index="${idx}">
+            <div class="finding-top">
+              <span class="finding-domain">${item.domainLabel}</span>
+              <span class="status-chip ${item.statusClass}">${item.status}</span>
+            </div>
+            <h3>${item.title}</h3>
+            <p>${item.body}</p>
+            <div class="finding-foot">
+              <span>Mapped to Layer ${item.layer} (${LAYERS[item.layer].short})</span>
+              <button type="button" class="inspect-link" data-inspect-layer="${item.layer}">Inspect in 3D →</button>
+            </div>
+          </article>
+        `).join("");
+      }
+
+      function selectDomainTab(targetTab, focusTab = false) {
+        const domain = targetTab.dataset.domain;
+        tabButtons.forEach((btn) => {
+          const active = btn === targetTab;
+          btn.setAttribute("aria-selected", String(active));
+          btn.setAttribute("tabindex", active ? "0" : "-1");
+        });
+        matrixPanel.setAttribute("aria-labelledby", targetTab.id);
+
+        let visible = 0;
+        matrixGrid.querySelectorAll(".finding-card").forEach((card) => {
+          const match = domain === "all" || card.dataset.domain === domain;
+          card.hidden = !match;
+          if (match) visible += 1;
+        });
+
+        matrixCountLabel.textContent = `Showing ${visible} of ${FINDINGS.length} findings`;
+        if (focusTab) targetTab.focus();
+      }
+
+      tabButtons.forEach((btn, i) => {
+        btn.addEventListener("click", () => selectDomainTab(btn, false));
+        btn.addEventListener("keydown", (e) => {
+          if (e.key === "ArrowRight") {
+            e.preventDefault();
+            selectDomainTab(tabButtons[(i + 1) % tabButtons.length], true);
+          } else if (e.key === "ArrowLeft") {
+            e.preventDefault();
+            selectDomainTab(tabButtons[(i - 1 + tabButtons.length) % tabButtons.length], true);
+          } else if (e.key === "Home") {
+            e.preventDefault();
+            selectDomainTab(tabButtons[0], true);
+          } else if (e.key === "End") {
+            e.preventDefault();
+            selectDomainTab(tabButtons[tabButtons.length - 1], true);
+          }
+        });
+      });
+
+      renderFindings();
+
+      /* ---------------------------------------------------------------
+         3. Pricing Tier Filter
+      --------------------------------------------------------------- */
+      const pricingButtons = Array.from(document.querySelectorAll("[data-pricing-filter]"));
+      const pricingRows = Array.from(document.querySelectorAll("#pricing-tbody tr"));
+
+      pricingButtons.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const mode = btn.dataset.pricingFilter;
+          pricingButtons.forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
+          pricingRows.forEach((row) => {
+            row.hidden = mode === "eligible" && row.dataset.eligible !== "true";
+          });
+        });
+      });
+
+      /* ---------------------------------------------------------------
+         4. Interactive Audit Checklist (localStorage persisted)
+      --------------------------------------------------------------- */
+      const checklistList = document.getElementById("checklist-list");
+      const progressPct = document.getElementById("progress-pct");
+      const progressCount = document.getElementById("progress-count");
+      const progressFill = document.getElementById("progress-fill");
+      const progressBar = document.getElementById("progress-bar");
+      const checklistLive = document.getElementById("checklist-live");
+      const resetChecklistBtn = document.getElementById("reset-checklist-btn");
+      const copyChecklistBtn = document.getElementById("copy-checklist-btn");
+
+      function loadChecklistState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          const parsed = raw ? JSON.parse(raw) : [];
+          return Array.isArray(parsed) ? parsed : [];
+        } catch {
+          return [];
+        }
+      }
+
+      function saveChecklistState(checkedIndices) {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(checkedIndices));
+        } catch {
+          // Ignore storage quota/privacy mode errors
+        }
+      }
+
+      let checkedSet = new Set(loadChecklistState());
+
+      function updateChecklistUI(announce = "") {
+        const done = checkedSet.size;
+        const total = CHECKLIST_ITEMS.length;
+        const pct = Math.round((done / total) * 100);
+        progressPct.textContent = `${pct}%`;
+        progressCount.textContent = `${done} of ${total} controls verified`;
+        progressFill.style.width = `${pct}%`;
+        progressBar.setAttribute("aria-valuenow", String(done));
+
+        checklistList.querySelectorAll(".check-item").forEach((li, idx) => {
+          const isChecked = checkedSet.has(idx);
+          li.classList.toggle("is-checked", isChecked);
+          const input = li.querySelector("input");
+          if (input) input.checked = isChecked;
+        });
+
+        if (announce) checklistLive.textContent = announce;
+      }
+
+      checklistList.innerHTML = CHECKLIST_ITEMS.map((text, idx) => `
+        <li class="check-item" data-check-idx="${idx}">
+          <label class="check-label">
+            <input type="checkbox" class="check-input" id="audit-item-${idx}" />
+            <span class="check-text"><span class="check-num">0${idx + 1}</span>${text}</span>
+          </label>
+        </li>
+      `).join("");
+
+      checklistList.addEventListener("change", (e) => {
+        const input = e.target;
+        if (!input.classList.contains("check-input")) return;
+        const idx = Number(input.closest(".check-item").dataset.checkIdx);
+        if (input.checked) checkedSet.add(idx);
+        else checkedSet.delete(idx);
+        saveChecklistState(Array.from(checkedSet));
+        updateChecklistUI(`${checkedSet.size} of ${CHECKLIST_ITEMS.length} controls verified.`);
+      });
+
+      resetChecklistBtn.addEventListener("click", () => {
+        checkedSet = new Set();
+        saveChecklistState([]);
+        updateChecklistUI("Checklist reset. 0 of 8 controls verified.");
+      });
+
+      copyChecklistBtn.addEventListener("click", async () => {
+        const summary = [
+          `OpenAI Dots Security Audit (${checkedSet.size}/${CHECKLIST_ITEMS.length} verified):`,
+          ...CHECKLIST_ITEMS.map((item, i) => `${checkedSet.has(i) ? "[x]" : "[ ]"} ${i + 1}. ${item}`)
+        ].join("\n");
+        try {
+          await navigator.clipboard.writeText(summary);
+          const orig = copyChecklistBtn.textContent;
+          copyChecklistBtn.textContent = "Copied";
+          setTimeout(() => { copyChecklistBtn.textContent = orig; }, 1600);
+        } catch {
+          copyChecklistBtn.textContent = "Clipboard blocked";
+          setTimeout(() => { copyChecklistBtn.textContent = "Copy summary"; }, 1800);
+        }
+      });
+
+      updateChecklistUI();
+
+      /* ---------------------------------------------------------------
+         5. Shared Diorama State Controller (Works for 3D & SVG Fallback)
+      --------------------------------------------------------------- */
+      const state = {
+        mode: "overview",     // 'overview' | 'exploded' | 'packet'
+        flow: "login",        // 'login' | 'oauth' | 'egress'
+        activeLayer: null,    // 1..5 or null
+        explodeProgress: 0,   // 0..1 smooth target
+        targetCamOffset: 0,   // scroll-driven angle bias
+        manualOrbit: false,
+        threeReady: false
+      };
+
+      const stageViewport = document.getElementById("stage-viewport");
+      const rendererDot = document.getElementById("renderer-dot");
+      const rendererStatus = document.getElementById("renderer-status");
+      const stageHint = document.getElementById("stage-hint");
+      const packetBar = document.getElementById("packet-bar");
+      const inspectorBadge = document.getElementById("inspector-badge");
+      const inspectorTitle = document.getElementById("inspector-title");
+      const inspectorDesc = document.getElementById("inspector-desc");
+      const modeButtons = Array.from(document.querySelectorAll(".mode-btn"));
+      const packetButtons = Array.from(document.querySelectorAll(".packet-btn"));
+      const layerJumpButtons = Array.from(document.querySelectorAll("[data-layer-jump]"));
+      const chapterCards = Array.from(document.querySelectorAll(".chapter-card"));
+
+      function updateInspector() {
+        if (state.mode === "packet") {
+          const f = PACKET_FLOWS[state.flow];
+          inspectorBadge.className = `inspector-badge ${f.badgeClass}`;
+          inspectorBadge.textContent = "TRACE";
+          inspectorTitle.textContent = f.label;
+          inspectorDesc.textContent = f.summary;
+          return;
+        }
+        if (state.activeLayer && LAYERS[state.activeLayer]) {
+          const l = LAYERS[state.activeLayer];
+          inspectorBadge.className = `inspector-badge ${l.badgeClass}`;
+          inspectorBadge.textContent = l.code;
+          inspectorTitle.textContent = l.name;
+          inspectorDesc.textContent = l.desc;
+          return;
+        }
+        inspectorBadge.className = "inspector-badge status-blue";
+        inspectorBadge.textContent = state.mode === "exploded" ? "EXPLODED" : "L1–L5";
+        inspectorTitle.textContent = state.mode === "exploded"
+          ? "Exploded Architectural Stack"
+          : "Assembled Trust-Boundary Stack";
+        inspectorDesc.textContent = "Select a layer beacon, switch to Exploded view, or run a packet trace to inspect credential injection, Auto-review rules, dedicated per-dot VMs, shared OAuth scopes, and the unverified L7 egress edge.";
+      }
+
+      function syncSvgFallback() {
+        const offsets = {
+          overview: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 },
+          exploded: { 1: -26, 2: -12, 3: 4, 4: 20, 5: 38 },
+          packet:   { 1: -18, 2: -8, 3: 2, 4: 14, 5: 26 }
+        };
+        const map = offsets[state.mode] || offsets.overview;
+        document.querySelectorAll(".svg-layer").forEach((el) => {
+          const l = Number(el.dataset.layer);
+          const dy = map[l] || 0;
+          el.style.transform = `translateY(${dy}px)`;
+          const dim = state.activeLayer && state.activeLayer !== l;
+          el.style.opacity = dim ? "0.42" : "1";
+        });
+      }
+
+      function setMode(mode) {
+        state.mode = mode;
+        modeButtons.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.mode === mode)));
+        packetBar.classList.toggle("is-open", mode === "packet");
+        state.explodeProgress = mode === "exploded" ? 1 : (mode === "packet" ? 0.62 : 0);
+        if (mode !== "packet" && !state.activeLayer) {
+          // keep clean overview
+        }
+        updateInspector();
+        syncSvgFallback();
+      }
+
+      function setFlow(flow) {
+        state.flow = flow;
+        packetButtons.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.flow === flow)));
+        if (state.mode !== "packet") setMode("packet");
+        else updateInspector();
+      }
+
+      function setActiveLayer(layerNum) {
+        state.activeLayer = layerNum ? Number(layerNum) : null;
+        layerJumpButtons.forEach((b) => {
+          b.setAttribute("aria-pressed", String(Number(b.dataset.layerJump) === state.activeLayer));
+        });
+        document.querySelectorAll(".layer-beacon").forEach((b) => {
+          b.setAttribute("aria-pressed", String(Number(b.dataset.layer) === state.activeLayer));
+        });
+        chapterCards.forEach((c) => {
+          c.classList.toggle("is-active", Number(c.dataset.layer) === state.activeLayer);
+        });
+        updateInspector();
+        syncSvgFallback();
+      }
+
+      modeButtons.forEach((b) => b.addEventListener("click", () => setMode(b.dataset.mode)));
+      packetButtons.forEach((b) => b.addEventListener("click", () => setFlow(b.dataset.flow)));
+      layerJumpButtons.forEach((b) => b.addEventListener("click", () => {
+        const l = Number(b.dataset.layerJump);
+        if (state.mode === "overview") setMode("exploded");
+        setActiveLayer(state.activeLayer === l ? null : l);
+      }));
+
+      // Jump from Matrix cards directly to 3D stage
+      matrixGrid.addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-inspect-layer]");
+        if (!btn) return;
+        const l = Number(btn.dataset.inspectLayer);
+        setMode("exploded");
+        setActiveLayer(l);
+        document.getElementById("diorama").scrollIntoView({ behavior: prefersReducedMotion ? "auto" : "smooth", block: "start" });
+      });
+
+      // Interactive SVG fallback handlers
+      document.querySelectorAll(".svg-layer").forEach((el) => {
+        const activate = () => setActiveLayer(Number(el.dataset.layer));
+        el.addEventListener("click", activate);
+        el.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            activate();
+          }
+        });
+      });
+
+      // Chapter click handlers
+      chapterCards.forEach((card) => {
+        card.addEventListener("click", () => {
+          const layer = Number(card.dataset.layer);
+          const targetMode = card.dataset.targetMode || "exploded";
+          const targetFlow = card.dataset.targetFlow;
+          state.manualOrbit = false;
+          setMode(targetMode);
+          if (targetFlow) setFlow(targetFlow);
+          setActiveLayer(layer);
+        });
+      });
+
+      /* ---------------------------------------------------------------
+         6. Scroll Choreography (GSAP ScrollTrigger + IntersectionObserver)
+      --------------------------------------------------------------- */
+      function initRevealAndScroll() {
+        document.documentElement.classList.add("js-reveal-armed");
+        const revealEls = document.querySelectorAll(".reveal");
+
+        if ("IntersectionObserver" in window && !prefersReducedMotion) {
+          const io = new IntersectionObserver((entries) => {
+            entries.forEach((entry) => {
+              if (entry.isIntersecting) {
+                entry.target.classList.add("is-visible");
+                io.unobserve(entry.target);
+              }
+            });
+          }, { threshold: 0.12 });
+          revealEls.forEach((el) => io.observe(el));
+
+          // Observe chapter cards for scroll-linked exploded view fallback
+          const chapterObserver = new IntersectionObserver((entries) => {
+            entries.forEach((entry) => {
+              if (!entry.isIntersecting) return;
+              const card = entry.target;
+              const layer = Number(card.dataset.layer);
+              const idx = Number(card.dataset.chapter);
+              chapterCards.forEach((c) => c.classList.toggle("is-active", c === card));
+              if (idx === 0 && window.scrollY < 420) {
+                state.explodeProgress = 0;
+                state.targetCamOffset = 0;
+              } else {
+                state.activeLayer = layer;
+                state.explodeProgress = idx >= 3 ? 0.85 : Math.min(1, idx * 0.48 + 0.18);
+                state.targetCamOffset = (idx - 2) * 0.18;
+                layerJumpButtons.forEach((b) => {
+                  b.setAttribute("aria-pressed", String(Number(b.dataset.layerJump) === layer));
+                });
+                updateInspector();
+                syncSvgFallback();
+              }
+            });
+          }, { rootMargin: "-32% 0px -42% 0px", threshold: 0.05 });
+
+          chapterCards.forEach((card) => chapterObserver.observe(card));
+        } else {
+          revealEls.forEach((el) => el.classList.add("is-visible"));
+        }
+
+        // Enhance with GSAP ScrollTrigger if loaded
+        if (window.gsap && window.ScrollTrigger && !prefersReducedMotion) {
+          window.gsap.registerPlugin(window.ScrollTrigger);
+          window.gsap.from(".hero .brief-card", {
+            y: 16,
+            opacity: 0,
+            duration: 0.65,
+            stagger: 0.07,
+            ease: "power2.out",
+            clearProps: "transform,opacity"
+          });
+        }
+      }
+
+      window.addEventListener("DOMContentLoaded", initRevealAndScroll);
+
+      /* ---------------------------------------------------------------
+         7. Three.js Museum-Grade Isometric Architectural Diorama
+      --------------------------------------------------------------- */
+      function activateFallback(reason) {
+        stageViewport.classList.add("is-fallback");
+        rendererDot.classList.add("fallback");
+        rendererStatus.textContent = reason || "Isometric SVG mode (WebGL unavailable)";
+        stageHint.textContent = "Click any layer to inspect";
+        syncSvgFallback();
+      }
+
+      function canUseWebGL() {
+        try {
+          const test = document.createElement("canvas");
+          return !!(window.WebGLRenderingContext && (test.getContext("webgl2") || test.getContext("webgl")));
+        } catch {
+          return false;
+        }
+      }
+
+      async function bootThreeDiorama() {
+        if (prefersReducedMotion) {
+          activateFallback("Static SVG atlas (reduced motion enabled)");
+          return;
+        }
+        if (!canUseWebGL()) {
+          activateFallback("Isometric SVG fallback (WebGL disabled)");
+          return;
+        }
+
+        let THREE, OrbitControls;
+        try {
+          const [threeMod, ctrlMod] = await Promise.all([
+            import("three"),
+            import("three/addons/controls/OrbitControls.js")
+          ]);
+          THREE = threeMod;
+          OrbitControls = ctrlMod.OrbitControls;
+        } catch {
+          activateFallback("Isometric SVG fallback (CDN unavailable)");
+          return;
+        }
+
+        const canvas = document.getElementById("diorama-canvas");
+        const beaconsOverlay = document.getElementById("beacons-overlay");
+
+        const renderer = new THREE.WebGLRenderer({
+          canvas,
+          antialias: true,
+          alpha: true,
+          powerPreference: "high-performance"
+        });
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        renderer.shadowMap.enabled = true;
+        renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+        renderer.toneMapping = THREE.ACESFilmicToneMapping;
+        renderer.toneMappingExposure = 1.06;
+
+        const scene = new THREE.Scene();
+        scene.fog = new THREE.Fog(0xf3f1ec, 16, 32);
+
+        const camera = new THREE.PerspectiveCamera(34, 4 / 3, 0.1, 100);
+        camera.position.set(7.6, 6.2, 8.2);
+
+        const controls = new OrbitControls(camera, canvas);
+        controls.enableDamping = true;
+        controls.dampingFactor = 0.06;
+        controls.enablePan = false;
+        controls.minDistance = 6.2;
+        controls.maxDistance = 16.5;
+        controls.minPolarAngle = 0.35;
+        controls.maxPolarAngle = Math.PI / 2 - 0.08;
+        controls.target.set(0, 1.55, 0);
+        controls.addEventListener("start", () => { state.manualOrbit = true; });
+
+        // Studio Lighting (soft alabaster museum cyclorama)
+        const hemi = new THREE.HemisphereLight(0xffffff, 0xe7e3da, 1.15);
+        hemi.position.set(0, 12, 0);
+        scene.add(hemi);
+
+        const keyLight = new THREE.DirectionalLight(0xfffdf8, 1.35);
+        keyLight.position.set(6.5, 11.5, 7.0);
+        keyLight.castShadow = true;
+        keyLight.shadow.mapSize.set(2048, 2048);
+        keyLight.shadow.camera.near = 2;
+        keyLight.shadow.camera.far = 26;
+        const d = 6.5;
+        keyLight.shadow.camera.left = -d;
+        keyLight.shadow.camera.right = d;
+        keyLight.shadow.camera.top = d;
+        keyLight.shadow.camera.bottom = -d;
+        keyLight.shadow.bias = -0.0005;
+        scene.add(keyLight);
+
+        const rimLight = new THREE.DirectionalLight(0xdbeafe, 0.55);
+        rimLight.position.set(-7, 5, -6);
+        scene.add(rimLight);
+
+        // Floor shadow catcher
+        const floor = new THREE.Mesh(
+          new THREE.PlaneGeometry(36, 36),
+          new THREE.ShadowMaterial({ opacity: 0.08 })
+        );
+        floor.rotation.x = -Math.PI / 2;
+        floor.position.y = -0.36;
+        floor.receiveShadow = true;
+        scene.add(floor);
+
+        // Museum Pedestal Plinth
+        const plinthGroup = new THREE.Group();
+        const plinthMat = new THREE.MeshStandardMaterial({
+          color: 0xefede8,
+          roughness: 0.9,
+          metalness: 0.02
+        });
+        const plinth = new THREE.Mesh(new THREE.BoxGeometry(5.8, 0.34, 5.8), plinthMat);
+        plinth.position.y = -0.18;
+        plinth.receiveShadow = true;
+        plinth.castShadow = true;
+        plinthGroup.add(plinth);
+
+        const plinthCap = new THREE.Mesh(
+          new THREE.BoxGeometry(5.5, 0.03, 5.5),
+          new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.72, metalness: 0.02 })
+        );
+        plinthCap.position.y = 0.0;
+        plinthCap.receiveShadow = true;
+        plinthGroup.add(plinthCap);
+
+        const gridHelper = new THREE.GridHelper(5.2, 13, 0xd4d0c6, 0xe8e5dd);
+        gridHelper.position.y = 0.02;
+        plinthGroup.add(gridHelper);
+        scene.add(plinthGroup);
+
+        // Corner Datum Guide Rods
+        const rodMat = new THREE.MeshStandardMaterial({ color: 0xc5c2b9, metalness: 0.45, roughness: 0.4 });
+        const rodPositions = [[-2.15, -2.15], [2.15, -2.15], [2.15, 2.15], [-2.15, 2.15]];
+        const rods = rodPositions.map(([rx, rz]) => {
+          const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 4.4, 12), rodMat);
+          rod.position.set(rx, 2.2, rz);
+          scene.add(rod);
+          return rod;
+        });
+
+        // Helper for architectural wireframe edge outline
+        function addEdgeLines(mesh, color = 0x1a1a18, opacity = 0.16) {
+          const edges = new THREE.EdgesGeometry(mesh.geometry);
+          const line = new THREE.LineSegments(
+            edges,
+            new THREE.LineBasicMaterial({ color, transparent: true, opacity })
+          );
+          mesh.add(line);
+          return line;
+        }
+
+        // Layer containers (base Y assembled, offset Y exploded)
+        const layerGroups = {};
+        const interactiveMeshes = [];
+
+        function registerLayer(num, baseY, explodeY, group) {
+          group.position.y = baseY;
+          group.userData = { layerNum: num, baseY, explodeY, currentY: baseY };
+          scene.add(group);
+          layerGroups[num] = group;
+          group.traverse((child) => {
+            if (child.isMesh) {
+              child.userData.layerNum = num;
+              interactiveMeshes.push(child);
+            }
+          });
+        }
+
+        // -------------------------------------------------------------
+        // LAYER 5 — External Egress & Merchant Edge (Crimson #b91c1c)
+        // -------------------------------------------------------------
+        const g5 = new THREE.Group();
+        const ringGeo = new THREE.TorusGeometry(2.38, 0.065, 16, 64, Math.PI * 1.72);
+        const ringMat = new THREE.MeshStandardMaterial({
+          color: 0xb91c1c,
+          roughness: 0.35,
+          metalness: 0.15,
+          emissive: 0xb91c1c,
+          emissiveIntensity: 0.12
+        });
+        const egressRing = new THREE.Mesh(ringGeo, ringMat);
+        egressRing.rotation.x = Math.PI / 2;
+        egressRing.rotation.z = 0.42;
+        egressRing.castShadow = true;
+        g5.add(egressRing);
+
+        // Segmented outer plate showing unverified L7 egress gap
+        const basePlate = new THREE.Mesh(
+          new THREE.CylinderGeometry(2.15, 2.22, 0.14, 48),
+          new THREE.MeshPhysicalMaterial({
+            color: 0xffffff,
+            roughness: 0.45,
+            metalness: 0.04,
+            transparent: true,
+            opacity: 0.88
+          })
+        );
+        basePlate.receiveShadow = true;
+        basePlate.castShadow = true;
+        g5.add(basePlate);
+
+        // 4,000+ plugin satellite pips around ring
+        const pipMat = new THREE.MeshStandardMaterial({ color: 0xb91c1c, roughness: 0.3 });
+        for (let i = 0; i < 8; i++) {
+          const angle = (i / 8) * Math.PI * 2;
+          if (i === 1) continue; // gap representing unverified L7 egress
+          const pip = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.16, 0.24), pipMat);
+          pip.position.set(Math.cos(angle) * 2.38, 0.08, Math.sin(angle) * 2.38);
+          pip.rotation.y = -angle;
+          pip.castShadow = true;
+          addEdgeLines(pip, 0x7f1d1d, 0.3);
+          g5.add(pip);
+        }
+
+        // Saved-card checkout monolith on front corner
+        const cardMesh = new THREE.Mesh(
+          new THREE.BoxGeometry(0.72, 0.08, 0.46),
+          new THREE.MeshStandardMaterial({ color: 0x1a1a18, roughness: 0.4, metalness: 0.3 })
+        );
+        cardMesh.position.set(1.55, 0.18, 1.55);
+        cardMesh.rotation.y = -0.78;
+        cardMesh.castShadow = true;
+        g5.add(cardMesh);
+        const cardStripe = new THREE.Mesh(
+          new THREE.BoxGeometry(0.18, 0.09, 0.12),
+          new THREE.MeshStandardMaterial({ color: 0xb91c1c, roughness: 0.3 })
+        );
+        cardStripe.position.set(-0.18, 0.01, -0.08);
+        cardMesh.add(cardStripe);
+
+        registerLayer(5, 0.22, 0.25, g5);
+
+        // -------------------------------------------------------------
+        // LAYER 4 — Shared Plugin OAuth Bus (Amber #b45309)
+        // -------------------------------------------------------------
+        const g4 = new THREE.Group();
+        const busPlate = new THREE.Mesh(
+          new THREE.BoxGeometry(3.85, 0.12, 3.85),
+          new THREE.MeshPhysicalMaterial({
+            color: 0xfef3c7,
+            roughness: 0.3,
+            metalness: 0.05,
+            transparent: true,
+            opacity: 0.56
+          })
+        );
+        busPlate.receiveShadow = true;
+        addEdgeLines(busPlate, 0xb45309, 0.48);
+        g4.add(busPlate);
+
+        const amberGlowMat = new THREE.MeshStandardMaterial({
+          color: 0xd97706,
+          emissive: 0xb45309,
+          emissiveIntensity: 0.45,
+          roughness: 0.25
+        });
+
+        // Cross conduit bars linking Dots, ChatGPT, Work, Codex
+        const barX = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.08, 0.18), amberGlowMat);
+        barX.position.y = 0.08;
+        g4.add(barX);
+        const barZ = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.08, 3.4), amberGlowMat);
+        barZ.position.y = 0.08;
+        g4.add(barZ);
+
+        // 4 docked client nodes: Dots, ChatGPT, Work, Codex
+        const nodeCoords = [[-1.5, 0], [1.5, 0], [0, -1.5], [0, 1.5]];
+        nodeCoords.forEach(([nx, nz]) => {
+          const node = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.26, 0.28, 0.24, 24),
+            new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.35 })
+          );
+          node.position.set(nx, 0.14, nz);
+          node.castShadow = true;
+          addEdgeLines(node, 0xb45309, 0.35);
+          const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 0.06, 16), amberGlowMat);
+          cap.position.y = 0.14;
+          node.add(cap);
+          g4.add(node);
+        });
+
+        registerLayer(4, 0.78, 1.48, g4);
+
+        // -------------------------------------------------------------
+        // LAYER 3 — Dedicated Per-Dot Cloud VM (Alabaster / Slate)
+        // -------------------------------------------------------------
+        const g3 = new THREE.Group();
+        const vmGlassMat = new THREE.MeshPhysicalMaterial({
+          color: 0xffffff,
+          roughness: 0.15,
+          metalness: 0.04,
+          transparent: true,
+          opacity: 0.68
+        });
+
+        const astraCoreMat = new THREE.MeshStandardMaterial({
+          color: 0x334155,
+          roughness: 0.25,
+          metalness: 0.45,
+          emissive: 0x1d4ed8,
+          emissiveIntensity: 0.08
+        });
+        const terraCoreMat = new THREE.MeshStandardMaterial({
+          color: 0x64748b,
+          roughness: 0.35,
+          metalness: 0.3
+        });
+
+        // Two clearly separated VM enclosures (no shared filesystem!)
+        const vmCores = [];
+        [-1.08, 1.08].forEach((vx, idx) => {
+          const vmBox = new THREE.Mesh(new THREE.BoxGeometry(1.56, 0.96, 1.72), vmGlassMat);
+          vmBox.position.set(vx, 0.48, 0);
+          vmBox.castShadow = true;
+          vmBox.receiveShadow = true;
+          addEdgeLines(vmBox, 0x475569, 0.42);
+          g3.add(vmBox);
+
+          // Base tray
+          const tray = new THREE.Mesh(
+            new THREE.BoxGeometry(1.5, 0.1, 1.66),
+            new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.55 })
+          );
+          tray.position.set(vx, 0.06, 0);
+          g3.add(tray);
+
+          // GPT-6 Astra crystalline core
+          const astra = new THREE.Mesh(new THREE.OctahedronGeometry(0.28, 0), astraCoreMat);
+          astra.position.set(vx - 0.24, 0.52, -0.08);
+          astra.castShadow = true;
+          g3.add(astra);
+          vmCores.push(astra);
+
+          // GPT-6.1 Terra compact routing prism
+          const terra = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.32, 0.32), terraCoreMat);
+          terra.position.set(vx + 0.34, 0.42, 0.26);
+          terra.rotation.set(0.2, 0.6 + idx * 0.4, 0);
+          addEdgeLines(terra, 0x1e293b, 0.3);
+          g3.add(terra);
+          vmCores.push(terra);
+        });
+
+        registerLayer(3, 1.38, 2.75, g3);
+
+        // -------------------------------------------------------------
+        // LAYER 2 — Out-of-Model Auto-Review Gate (Blue #1d4ed8)
+        // -------------------------------------------------------------
+        const g2 = new THREE.Group();
+        const shieldMat = new THREE.MeshPhysicalMaterial({
+          color: 0x3b82f6,
+          roughness: 0.18,
+          metalness: 0.08,
+          transparent: true,
+          opacity: 0.22
+        });
+        const shieldPlane = new THREE.Mesh(new THREE.BoxGeometry(3.7, 0.08, 2.55), shieldMat);
+        addEdgeLines(shieldPlane, 0x1d4ed8, 0.65);
+        g2.add(shieldPlane);
+
+        // Vertical glass gate divider + Custom Rules crossbars
+        const gateGlass = new THREE.Mesh(new THREE.BoxGeometry(3.1, 0.48, 0.06), shieldMat);
+        gateGlass.position.set(0, 0.26, -0.45);
+        addEdgeLines(gateGlass, 0x1d4ed8, 0.55);
+        g2.add(gateGlass);
+
+        const railMat = new THREE.MeshStandardMaterial({
+          color: 0x1d4ed8,
+          emissive: 0x1d4ed8,
+          emissiveIntensity: 0.2,
+          roughness: 0.3
+        });
+        [-1.0, 0, 1.0].forEach((rx) => {
+          const mullion = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.54, 0.12), railMat);
+          mullion.position.set(rx, 0.26, -0.45);
+          g2.add(mullion);
+        });
+
+        // Subtle scanning bar
+        const scanBar = new THREE.Mesh(
+          new THREE.BoxGeometry(3.55, 0.04, 0.08),
+          new THREE.MeshBasicMaterial({ color: 0x1d4ed8, transparent: true, opacity: 0.75 })
+        );
+        scanBar.position.set(0, 0.06, 0);
+        g2.add(scanBar);
+
+        registerLayer(2, 2.52, 4.18, g2);
+
+        // -------------------------------------------------------------
+        // LAYER 1 — User & Human Takeover Plane (Emerald #15803d)
+        // -------------------------------------------------------------
+        const g1 = new THREE.Group();
+        const portalMat = new THREE.MeshPhysicalMaterial({
+          color: 0x15803d,
+          roughness: 0.2,
+          metalness: 0.05,
+          transparent: true,
+          opacity: 0.18
+        });
+        const portalBase = new THREE.Mesh(new THREE.BoxGeometry(2.9, 0.09, 1.9), portalMat);
+        addEdgeLines(portalBase, 0x15803d, 0.65);
+        g1.add(portalBase);
+
+        // Clean browser/login handoff frame
+        const browserCard = new THREE.Mesh(
+          new THREE.BoxGeometry(1.72, 0.92, 0.08),
+          new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.42 })
+        );
+        browserCard.position.set(0, 0.52, 0);
+        browserCard.castShadow = true;
+        addEdgeLines(browserCard, 0x15803d, 0.55);
+        g1.add(browserCard);
+
+        const headerBar = new THREE.Mesh(
+          new THREE.BoxGeometry(1.72, 0.16, 0.09),
+          new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.35 })
+        );
+        headerBar.position.set(0, 0.38, 0);
+        browserCard.add(headerBar);
+
+        // Out-of-band credential input field bars
+        [0.08, -0.16].forEach((iy) => {
+          const field = new THREE.Mesh(
+            new THREE.BoxGeometry(1.22, 0.12, 0.1),
+            new THREE.MeshStandardMaterial({ color: 0xefede8, roughness: 0.6 })
+          );
+          field.position.set(0, iy, 0);
+          browserCard.add(field);
+        });
+
+        // Floating emerald handoff ring
+        const halo = new THREE.Mesh(
+          new THREE.TorusGeometry(0.42, 0.03, 12, 40),
+          new THREE.MeshBasicMaterial({ color: 0x15803d, transparent: true, opacity: 0.72 })
+        );
+        halo.position.set(1.06, 0.5, 0.35);
+        g1.add(halo);
+
+        registerLayer(1, 3.04, 5.18, g1);
+
+        // -------------------------------------------------------------
+        // Packet Trace Pulse Meshes
+        // -------------------------------------------------------------
+        const packetOrb = new THREE.Mesh(
+          new THREE.SphereGeometry(0.14, 20, 20),
+          new THREE.MeshBasicMaterial({ color: 0x15803d })
+        );
+        const packetHalo = new THREE.Mesh(
+          new THREE.SphereGeometry(0.24, 20, 20),
+          new THREE.MeshBasicMaterial({ color: 0x15803d, transparent: true, opacity: 0.25 })
+        );
+        packetOrb.add(packetHalo);
+        packetOrb.visible = false;
+        scene.add(packetOrb);
+
+        const traceLineMat = new THREE.LineBasicMaterial({ color: 0x15803d, transparent: true, opacity: 0.75 });
+        let traceLine = null;
+
+        function buildTracePoints(flow) {
+          const y1 = layerGroups[1].position.y + 0.35;
+          const y2 = layerGroups[2].position.y + 0.08;
+          const y3 = layerGroups[3].position.y + 0.5;
+          const y4 = layerGroups[4].position.y + 0.14;
+          const y5 = layerGroups[5].position.y + 0.18;
+
+          if (flow === "login") {
+            return [
+              new THREE.Vector3(0, y1 + 0.55, 0.6),
+              new THREE.Vector3(0, y1, 0.0),
+              new THREE.Vector3(-0.65, y2, -0.1),
+              new THREE.Vector3(-1.08, y3, 0.0)
+            ];
+          }
+          if (flow === "oauth") {
+            return [
+              new THREE.Vector3(-1.08, y3, 0),
+              new THREE.Vector3(-1.08, y4, 0),
+              new THREE.Vector3(0, y4, 0),
+              new THREE.Vector3(1.5, y4, 0),
+              new THREE.Vector3(0, y4, 1.5),
+              new THREE.Vector3(0, y4, -1.5)
+            ];
+          }
+          return [
+            new THREE.Vector3(1.08, y3, 0),
+            new THREE.Vector3(1.08, y2, 0.2),
+            new THREE.Vector3(1.42, y4, 0.7),
+            new THREE.Vector3(1.68, y5, 1.55),
+            new THREE.Vector3(2.38, y5, 0.4)
+          ];
+        }
+
+        // -------------------------------------------------------------
+        // Projected HTML Layer Beacons
+        // -------------------------------------------------------------
+        const beaconEls = {};
+        const beaconAnchors = {
+          1: new THREE.Vector3(1.85, 0.4, 0),
+          2: new THREE.Vector3(-2.15, 0.2, 0),
+          3: new THREE.Vector3(2.12, 0.5, 0),
+          4: new THREE.Vector3(-2.1, 0.12, 0.5),
+          5: new THREE.Vector3(2.35, 0.12, -0.4)
+        };
+
+        Object.keys(LAYERS).forEach((k) => {
+          const num = Number(k);
+          const l = LAYERS[num];
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "layer-beacon";
+          btn.dataset.layer = String(num);
+          btn.setAttribute("aria-pressed", "false");
+          btn.innerHTML = `<span class="beacon-swatch" style="background:${l.color}"></span>${l.code} · ${l.short}`;
+          btn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            if (state.mode === "overview") setMode("exploded");
+            setActiveLayer(state.activeLayer === num ? null : num);
+          });
+          beaconsOverlay.appendChild(btn);
+          beaconEls[num] = btn;
+        });
+
+        // Raycaster click selection
+        const raycaster = new THREE.Raycaster();
+        const pointer = new THREE.Vector2();
+        let downX = 0, downY = 0;
+
+        canvas.addEventListener("pointerdown", (e) => {
+          downX = e.clientX;
+          downY = e.clientY;
+        });
+
+        canvas.addEventListener("pointerup", (e) => {
+          if (Math.hypot(e.clientX - downX, e.clientY - downY) > 6) return;
+          const rect = canvas.getBoundingClientRect();
+          pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+          pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+          raycaster.setFromCamera(pointer, camera);
+          const hits = raycaster.intersectObjects(interactiveMeshes, false);
+          if (hits.length > 0) {
+            const layerNum = hits[0].object.userData.layerNum;
+            if (layerNum) {
+              setActiveLayer(state.activeLayer === layerNum ? null : layerNum);
+            }
+          }
+        });
+
+        // Resize observer
+        function resize() {
+          const w = stageViewport.clientWidth;
+          const h = stageViewport.clientHeight;
+          if (!w || !h) return;
+          camera.aspect = w / h;
+          camera.updateProjectionMatrix();
+          renderer.setSize(w, h, false);
+        }
+        resize();
+        window.addEventListener("resize", resize);
+
+        // Update status indicator
+        state.threeReady = true;
+        rendererStatus.textContent = "Interactive 3D · Three.js WebGL";
+
+        // Main animation loop
+        const clock = new THREE.Clock();
+        const projVec = new THREE.Vector3();
+        let pulseT = 0;
+
+        function animate() {
+          requestAnimationFrame(animate);
+          const dt = Math.min(clock.getDelta(), 0.05);
+          const t = clock.elapsedTime;
+
+          // Smooth vertical separation interpolation
+          const ep = state.explodeProgress;
+          Object.keys(layerGroups).forEach((k) => {
+            const num = Number(k);
+            const grp = layerGroups[num];
+            const targetY = THREE.MathUtils.lerp(grp.userData.baseY, grp.userData.explodeY, ep);
+            grp.userData.currentY = THREE.MathUtils.lerp(grp.userData.currentY, targetY, 0.09);
+            const floatOffset = Math.sin(t * 1.15 + num * 0.85) * (0.015 + ep * 0.02);
+            grp.position.y = grp.userData.currentY + floatOffset;
+
+            // Gentle highlight emphasis when active layer selected
+            const isDim = state.activeLayer && state.activeLayer !== num;
+            const targetScale = state.activeLayer === num ? 1.035 : (isDim ? 0.985 : 1.0);
+            grp.scale.lerp(new THREE.Vector3(targetScale, targetScale, targetScale), 0.1);
+          });
+
+          // Grow datum rods with explosion
+          const maxLayerY = layerGroups[1].position.y + 1.0;
+          const rodScaleY = Math.max(0.85, maxLayerY / 4.2);
+          rods.forEach((r) => {
+            r.scale.y = rodScaleY;
+            r.position.y = (rodScaleY * 4.4) / 2;
+          });
+
+          // Internal micro-animations
+          vmCores.forEach((c, idx) => {
+            c.rotation.y += dt * (idx % 2 === 0 ? 0.45 : -0.32);
+          });
+          scanBar.position.z = Math.sin(t * 1.4) * 1.05;
+          halo.rotation.z = t * 0.5;
+          egressRing.rotation.z = 0.42 + Math.sin(t * 0.25) * 0.08;
+
+          // Smooth camera target height when exploding
+          const targetLookY = THREE.MathUtils.lerp(1.55, 2.55, ep);
+          controls.target.y = THREE.MathUtils.lerp(controls.target.y, targetLookY, 0.06);
+
+          if (!state.manualOrbit) {
+            const desiredAngle = 0.72 + state.targetCamOffset + Math.sin(t * 0.18) * 0.06;
+            const dist = THREE.MathUtils.lerp(10.8, 12.6, ep);
+            const targetX = Math.sin(desiredAngle) * dist;
+            const targetZ = Math.cos(desiredAngle) * dist;
+            const targetY = THREE.MathUtils.lerp(6.1, 7.6, ep);
+            camera.position.lerp(new THREE.Vector3(targetX, targetY, targetZ), 0.035);
+          }
+
+          // Packet trace animation
+          if (state.mode === "packet") {
+            const pts = buildTracePoints(state.flow);
+            const curve = new THREE.CatmullRomCurve3(pts, false, "catmullrom", 0.18);
+            const flowColor = PACKET_FLOWS[state.flow].color;
+
+            if (!traceLine) {
+              traceLine = new THREE.Line(new THREE.BufferGeometry().setFromPoints(curve.getPoints(48)), traceLineMat);
+              scene.add(traceLine);
+            } else {
+              traceLine.geometry.dispose();
+              traceLine.geometry = new THREE.BufferGeometry().setFromPoints(curve.getPoints(48));
+              traceLine.visible = true;
+            }
+            traceLineMat.color.setHex(flowColor);
+            packetOrb.material.color.setHex(flowColor);
+            packetHalo.material.color.setHex(flowColor);
+            packetOrb.visible = true;
+
+            pulseT = (pulseT + dt * 0.34) % 1;
+            const pos = curve.getPointAt(pulseT);
+            packetOrb.position.copy(pos);
+            const s = 1 + Math.sin(t * 9) * 0.18;
+            packetHalo.scale.set(s, s, s);
+          } else {
+            packetOrb.visible = false;
+            if (traceLine) traceLine.visible = false;
+          }
+
+          controls.update();
+          renderer.render(scene, camera);
+
+          // Update floating HTML beacon coordinates
+          const w = stageViewport.clientWidth;
+          const h = stageViewport.clientHeight;
+          const showBeacons = state.mode === "exploded" || state.mode === "packet" || state.activeLayer !== null;
+
+          Object.keys(beaconEls).forEach((k) => {
+            const num = Number(k);
+            const el = beaconEls[num];
+            el.style.opacity = showBeacons ? "1" : "0";
+            el.style.pointerEvents = showBeacons ? "auto" : "none";
+            if (!showBeacons) return;
+
+            projVec.copy(beaconAnchors[num]);
+            projVec.y += layerGroups[num].position.y;
+            projVec.project(camera);
+            const x = (projVec.x * 0.5 + 0.5) * w;
+            const y = (-projVec.y * 0.5 + 0.5) * h;
+            el.style.left = `${Math.max(66, Math.min(w - 66, x))}px`;
+            el.style.top = `${Math.max(22, Math.min(h - 62, y))}px`;
+          });
+        }
+
+        animate();
+      }
+
+      bootThreeDiorama();
+    })();
+  </script>
+</body>
+</html>
